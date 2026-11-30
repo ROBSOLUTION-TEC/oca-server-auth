@@ -16,7 +16,9 @@ class TestPasswordSecurityReset(HttpCase):
         super().setUpClass()
 
         # Create user with strong password: no error raised
-        new_test_user(cls.env, "jackoneill", password="!asdQWE12345_3")
+        user = new_test_user(cls.env, "jackoneill", password="!asdQWE12345_3")
+        # Usuário que já entrou (ver test_res_users._new_record)
+        cls.env["res.users.log"].with_user(user).sudo().create({})
 
     def reset_password(self, username):
         """Reset user password"""
