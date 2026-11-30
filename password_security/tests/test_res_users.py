@@ -27,7 +27,11 @@ class TestResUsers(TransactionCase):
     def _new_record(self):
         partner_id = self.env["res.partner"].create(self.partner_vals)
         self.vals["partner_id"] = partner_id.id
-        return self.model_obj.create(self.vals)
+        user = self.model_obj.create(self.vals)
+        # Usuário que já entrou: módulos podem liberar o reset de quem nunca entrou
+        # (ex.: website_odoo360_checkout), e o cenário testado é o do usuário ativo.
+        self.env["res.users.log"].with_user(user).sudo().create({})
+        return user
 
     def test_password_write_date_is_saved_on_create(self):
         rec_id = self._new_record()
